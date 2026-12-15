@@ -8,7 +8,6 @@ SHELL=/bin/bash
 
 .PHONY: clean build test
 
-VERSION = "0.0.3"
 
 default: all ## Default target is all.
 
@@ -21,7 +20,7 @@ install:
 	pip install .
 
 dev:
-	pip install ".[test,lint,typing]"
+	pip install ".[test,lint]"
 
 build:
 	pip install build

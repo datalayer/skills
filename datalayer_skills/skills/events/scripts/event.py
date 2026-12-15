@@ -32,7 +32,7 @@ API_PATH = "/api/ai-agents/v1/agents/{agent_id}/events"
 RUNTIME_ROUTE = "/api/v1/owner/events"
 
 #: Where AI Agents runs when DATALAYER_AI_AGENTS_URL names no other.
-DEFAULT_AI_AGENTS_URL = "https://r1.datalayer.run"
+DEFAULT_AI_AGENTS_URL = "https://run1.datalayer.run"
 
 
 class EventsRefused(Exception):

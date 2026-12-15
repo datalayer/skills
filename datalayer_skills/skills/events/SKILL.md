@@ -38,12 +38,12 @@ and none is needed.
   (`/api/ai-agents/v1/agents/{agent_id}/events`) and the runtime is not asked;
   `get` and `update` then need `agent_id` too.
 - `DATALAYER_AI_AGENTS_URL`: where AI Agents runs, with a key (default
-  `https://r1.datalayer.run`).
+  `https://run1.datalayer.run`).
 
 ## Scope
 
 - The events are those of the account the runtime runs for; a runtime that
-  serves an application records them as that application.
+  serves an agent to other people records them as that agent.
 - A runtime that runs for nobody says so in a sentence and records nothing.
 
 ## Invocation Contract

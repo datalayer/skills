@@ -17,4 +17,10 @@ Available skills:
 - **accounting**, **crawl**, **events**, **github**, **image**, **pdf**,
   **text-summarizer**, **video** — the catalogue's skills, each with the
   dependencies its scripts need in an extra (``skills-<name>``, ``skills`` for all).
+- **agent-ready**, **agent-evaluations**, **agent-server**, **agent-governance**,
+  **agent-operate** — the procedures of the products: make a website agent-ready, test it
+  with real agents, put an Agent Server in front of it, govern what agents may do, and
+  build, publish and operate an agent with the ``agent`` CLI. Instructions alone.
+
+``python -m datalayer_skills`` lists them, prints one, and installs some for a coding agent.
 """

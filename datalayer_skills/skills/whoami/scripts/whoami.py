@@ -151,7 +151,7 @@ def whoami(run_url: str, api_key: str) -> dict:
 
     Args:
         run_url: Base URL of the Datalayer platform
-            (e.g. ``https://prod1.datalayer.run``).
+            (e.g. ``https://core1.datalayer.run``).
         api_key: API key for IAM authentication.
 
     Returns:

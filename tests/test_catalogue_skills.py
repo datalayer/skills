@@ -85,6 +85,12 @@ CATALOGUE = {
     "travel-planning": ("travel_planning", []),
     "fare-and-stay-comparison": ("fare_and_stay_comparison", []),
     "dining": ("dining", []),
+    # The products' procedures (15 December 2026): instructions alone, no scripts.
+    "datalayer-agent-ready": ("agent_ready", []),
+    "datalayer-agent-evaluations": ("agent_evaluations", []),
+    "datalayer-agent-server": ("agent_server", []),
+    "datalayer-agent-governance": ("agent_governance", []),
+    "datalayer-agent-operate": ("agent_operate", []),
 }
 
 #: The skills whose SKILL.md names its scripts as `script_name: <script>`.
@@ -103,6 +109,11 @@ PUBLIC = {
     "travel-planning",
     "fare-and-stay-comparison",
     "dining",
+    "datalayer-agent-ready",
+    "datalayer-agent-evaluations",
+    "datalayer-agent-server",
+    "datalayer-agent-governance",
+    "datalayer-agent-operate",
 }
 
 

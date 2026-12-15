@@ -1,6 +1,6 @@
 ---
 name: datalayer-library-publish
-description: Publish one of the person's existing Datalayer items in the public Library after explicit confirmation, including notebooks, documents, decks, spreadsheets, cells, learning content, datasets, benchmarks, applications and environments.
+description: Publish one of the person's existing Datalayer items in the public Library after explicit confirmation, including notebooks, documents, decks, spreadsheets, cells, learning content, datasets, benchmarks, agents and environments.
 license: BSD 3-Clause
 version: 1.0.0
 tags:
@@ -15,7 +15,7 @@ author: Datalayer
 
 Publish an item the person already owns to Datalayer's public Library. This is
 not a file uploader and does not create an item: obtain the item uid and its
-kind from the current application, tool result or the person.
+kind from a tool result or the person.
 
 Publishing makes the item visible to everyone and gives it a public page. Ask
 the person for explicit approval immediately before the call. Never infer

@@ -41,7 +41,7 @@ and none is needed.
 ## Scope
 
 - A runtime a person started from their account says their profile.
-- A runtime that serves an application to other people says the application
+- A runtime that serves an agent to other people says the agent
   owner's public face: handle, name and avatar. `email` is `null` and `roles`
   is empty there, by design.
 - A runtime that runs for nobody (a visitors' runtime, one started without an

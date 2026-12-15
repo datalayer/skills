@@ -6,6 +6,12 @@
 
 # Changelog
 
+## Unreleased
+
+- **The products' skills.** Five procedures, instructions alone, each a job of a Datalayer product done with the commands that exist: `datalayer-agent-ready` (audit a website as an AI agent meets it, read the report, fix, draft and publish the files agents look for, audit again, compare), `datalayer-agent-evaluations` (real coding agents sent to the site with a goal, graded, compared in a set, the results bundled for Agent Ready), `datalayer-agent-server` (an Agent Server in front of a website: `agent-server.yaml`, the policy, the proxy or the middleware, `site check`, the website connected to Datalayer by a DNS TXT record and a site key, what agents read and call), `datalayer-agent-governance` (each gateway tool's permission, the approvals that wait, the audit log, the signed receipts) and `datalayer-agent-operate` (an agent built, published and operated with the `agent` CLI: spec, validate, push, deploy, launch, talk, sessions by their `<agent>:<session>` address, pause, resume, delete, always-on). Each says what stays the person's decision. None reads a key.
+- **`python -m datalayer_skills`.** `ls` lists every skill with what it does, `show <name>` prints its `SKILL.md`, and `install [<name>…] [--dir <folder>] [--force]` copies every skill, or the ones named, into a coding agent's skills folder, `.claude/skills` unless said.
+- **Where the platform is now.** `events` run by hand with a key calls `https://run1.datalayer.run` unless `DATALAYER_AI_AGENTS_URL` says otherwise (it named a host that is gone). `events`, `datalayer-whoami` and `datalayer-library-publish` say an agent served to other people, and the Library's agents, where they said an application.
+
 ## 0.7.13
 
 25 November 2026. Review of 0.7.12.

@@ -62,11 +62,52 @@ loads them from the entry points, with no skill spec of their own.
 | `pdf` | `check_fillable_fields`, `extract_form_field_info`, `fill_fillable_fields`, `fill_pdf_form_with_annotations`, `convert_pdf_to_images`, `check_bounding_boxes`, `create_validation_image` | PDF forms checked, their fields read and filled, pages turned to images |
 | `text-summarizer` | `summarize` | A text shortened to its key sentences or points |
 | `video` | `record_and_zoom`, `save_to_space`, `video_info`, `record_page`, `trim_video`, `zoom_video`, `transcode_video`, `optimize_video`, `video_thumbnail`, `video_to_gif`, `concat_videos` | Pages recorded and zoomed as an MP4 to share, kept in the person's Space; videos read, trimmed, zoomed in and out, transcoded, optimized, framed, turned to GIF and joined |
+| `datalayer-agent-ready` | none: a procedure | A website made ready for AI agents: audited as an agent meets it, its fixes applied, the files agents look for drafted and published, audited again and compared |
+| `datalayer-agent-evaluations` | none: a procedure | A website tested with real coding agents: a goal, a graded answer, a set across agents and levels of help, the results bundled for Agent Ready |
+| `datalayer-agent-server` | none: a procedure | An Agent Server put in front of a website: its configuration and policy, the proxy or the middleware, the site check, the website connected to Datalayer, what agents read and call |
+| `datalayer-agent-governance` | none: a procedure | What agents may do: each tool's permission, the approvals that wait, the audit log, the signed receipts |
+| `datalayer-agent-operate` | none: a procedure | An agent built, published and operated with the `agent` CLI: its agentspec, launch, talk, sessions, pause, resume, delete, always-on |
 
 `accounting`, `crawl`, `events`, `github`, `image`, `pdf`, `text-summarizer`
 and `video` were bundled with agent-skills until its 1.3.0, as
 `agent_skills.skills.<name>`. They are `datalayer_skills.skills.<name>` now,
 under the same skill names, and agent-skills is the framework alone.
+
+## The products' skills
+
+Five skills are procedures, with no script: each tells an agent how to do one
+job of a Datalayer product with the commands that exist, step by step, what to
+check after each step and what never to do without the person's answer.
+
+| Product | Skill | The job |
+|---------|-------|---------|
+| Agent Ready | `datalayer-agent-ready` | Audit, read the report, fix, draft and publish the files, audit again, compare (`agent ready …`, the `datalayer-agent-ready` package) |
+| Agent Ready | `datalayer-agent-evaluations` | Send real coding agents to the site with a goal and grade them (`agent ready run …`) |
+| Agent Server | `datalayer-agent-server` | Configuration, policy, proxy or middleware, site check, DNS proof, site key, reporting (`agent server …`, the `datalayer_agent_server` package) |
+| Agent Server | `datalayer-agent-governance` | Permissions, approvals, audit and receipts (`agent permissions`, `agent approvals`, `agent mcp audit`) |
+| Agent Studio | `datalayer-agent-operate` | Build, publish and operate an agent (`agent specs`, `agent runtimes`, `agent sessions`) |
+
+They read no key: the commands act as the person signed in on the machine
+(`datalayer sign in`). Each leaves the person's decisions to the person: a
+permission changed, an approval granted, a runtime deleted, a set of runs
+launched.
+
+## With a coding agent
+
+An agent on Datalayer gets a skill by its name in its agent spec. A coding
+agent on your machine (Claude Code and the others that read a skills folder)
+gets it as a folder:
+
+```bash
+python -m datalayer_skills ls                                   # every skill, with what it does
+python -m datalayer_skills show datalayer-agent-ready           # one skill's SKILL.md
+python -m datalayer_skills install                              # every skill
+python -m datalayer_skills install datalayer-agent-ready datalayer-agent-server   # or the ones you name
+```
+
+`install` with no name installs every skill. It copies each skill (its `SKILL.md`, its scripts and reference pages)
+to `.claude/skills/<name>/`, or under the folder `--dir` names. A skill
+already there is left as it is unless `--force`.
 
 ## The environment a skill needs
 
@@ -251,7 +292,9 @@ pip install -e ".[test]"
 pytest
 ```
 
-The tests run each memory script against a fake agent runtime on the
+The tests hold each product skill to the commands its procedure needs, to no
+secret, no cluster host and today's words, and `python -m datalayer_skills` to
+what it lists, prints and installs. They run each memory script against a fake agent runtime on the
 loopback, and through agent-skills' toolset with an eval sandbox; the
 accounting scripts on small books; the video zoom's filter and arguments, and
 a zoom on a small generated clip where ffmpeg is installed; `record_and_zoom`'s
