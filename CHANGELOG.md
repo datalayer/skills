@@ -6,6 +6,10 @@
 
 # Changelog
 
+## 0.7.16
+
+- What 0.7.14 and 0.7.15 carry: neither release published. 0.7.15 stopped on two lint findings in the memory script tests (an import order, a loop variable read from a nested function).
+
 ## 0.7.15
 
 - What 0.7.14 carries: its release stopped in its tests and published nothing. The toolset tests read a script's answer as `output`, which agent-skills 1.6.0 gives once, as `stdout`; the package now asks for `agent_skills>=1.6.0`.

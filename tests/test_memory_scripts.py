@@ -235,8 +235,8 @@ def test_a_script_run_by_hand_says_no_code_run(runtime) -> None:
 
 def test_a_redirect_is_not_followed_with_the_code_runs_handle(runtime, monkeypatch) -> None:
     """Another address never sees the handle: the script says where it was sent, and stops."""
-    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
     import threading
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
     seen: list[str | None] = []
 
@@ -299,7 +299,7 @@ def test_the_handle_goes_to_the_loopback_and_to_no_other_address(runtime, monkey
             sent: list = []
 
             class Opener:
-                def open(self, request, timeout=0):
+                def open(self, request, timeout=0, sent=sent):
                     sent.append(dict(request.header_items()))
                     raise OSError("not sent anywhere")
 
