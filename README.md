@@ -238,11 +238,11 @@ calls the runtime's memory routes on the pod's loopback (by default
 
 | Script | Route |
 |--------|-------|
-| `add` | `POST /api/v1/agents/{agent}/memory` with `{"content", "metadata"}` |
-| `search` | `POST /api/v1/agents/{agent}/memory/search` with `{"query"}` |
-| `list_memories` | `GET /api/v1/agents/{agent}/memory` |
-| `delete` | `DELETE /api/v1/agents/{agent}/memory/{id}` |
-| `delete_all` | `DELETE /api/v1/agents/{agent}/memory?count=N` |
+| `add` | `POST /api/v1/runtime-agents/{agent}/memory` with `{"content", "metadata"}` |
+| `search` | `POST /api/v1/runtime-agents/{agent}/memory/search` with `{"query"}` |
+| `list_memories` | `GET /api/v1/runtime-agents/{agent}/memory` |
+| `delete` | `DELETE /api/v1/runtime-agents/{agent}/memory/{id}` |
+| `delete_all` | `DELETE /api/v1/runtime-agents/{agent}/memory?count=N` |
 
 The scripts do not use mem0's client directly. That would need the PostgreSQL
 password and the ai-inference token in the sandbox, which holds neither, and
@@ -256,6 +256,26 @@ trusted environment (`DATALAYER_USER_UID`), and the agent is the agent's own
 id. The scripts send neither. An id that is not one of this agent's memories
 of the person is not found, and `delete_all` forgets nothing when the agent
 remembers more than the `count` the person confirmed.
+
+**Which session, and whose.** A script sends no credential and names no
+session and no person. It says which code run it is of: the runtime gives the
+code a turn runs a handle (`AGENT_RUNTIMES_CODE_RUN`, in the sandbox's
+environment for that run), and the script sends it back
+(`X-Datalayer-Code-Run`). The handle is one run's and is nobody's once the run
+has ended; it is never printed, a script follows no redirect with it, and it
+is sent to the loopback only (`localhost`, `127.0.0.0/8`, `::1`): a runtime
+named at any other address with `--runtime-url` is asked without it. The
+runtime acts for the script in that run's turn: a memory is kept in the turn's
+session, for the person the session is of; a search or a list reads every
+session of theirs with this agent, so what was kept in one session is found
+from a later one; `delete` and `delete_all` forget what the turn's own session
+kept, and nothing of another. Once a runtime's sandbox has run code for more
+than one person, the runtime answers no script's memory call any more and
+says so: the agent's own memory tools still work, and each person reads their
+memories from the agent's page or with `agent memory`. A script run by hand,
+with no handle, is the owner's own call only on their own machine, where it
+names the session a memory is kept in; in a runtime in the cloud it is
+refused.
 
 **Which agent.** `--agent` (the agent's name on the runtime), else
 `AGENT_RUNTIMES_AGENT_ID`, else the runtime's only agent. When several agents

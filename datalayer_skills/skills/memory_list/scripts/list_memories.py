@@ -4,7 +4,7 @@
 
 """List the person's memory of this agent, newest first.
 
-Calls the agent runtime's ``GET /api/v1/agents/{agent}/memory``: every memory
+Calls the agent runtime's ``GET /api/v1/runtime-agents/{agent}/memory``: every memory
 the agent keeps of the runtime owner, with its id (what the delete skill
 takes), its words and when it was learned.
 
@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import http.client
+import ipaddress
 import json
 import os
 import sys
@@ -29,11 +30,40 @@ import urllib.request
 # it imports nothing of this package: this block is repeated in each script,
 # and a test holds the copies identical.
 
-API = "/api/v1/agents"
+API = "/api/v1/runtime-agents"
+
+#: Which code run this script is of: the handle the runtime gives the code a
+#: turn runs, in this variable, and takes back in this header. It is how the
+#: runtime knows whose turn asks — its session, its person — and it is nobody's
+#: once that run has ended. No credential: it is never printed, and it is sent
+#: to the runtime on this machine's loopback and to no other address.
+CODE_RUN_ENV = "AGENT_RUNTIMES_CODE_RUN"
+CODE_RUN_HEADER = "X-Datalayer-Code-Run"
 
 
 class MemoryRefused(Exception):
     """What the runtime answered instead of the memory, in its sentence."""
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    """The runtime is asked where it is: a redirect elsewhere is not followed."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        host = urllib.parse.urlsplit(newurl).netloc or "another address"
+        raise MemoryRefused(
+            f"The agent runtime answered with a redirect to {host} ({code}), which is not followed."
+        )
+
+
+def on_the_loopback(url: str) -> bool:
+    """Whether a URL's host is this machine itself: localhost, 127.0.0.0/8 or ::1."""
+    host = urllib.parse.urlsplit(url).hostname or ""
+    if host == "localhost":
+        return True
+    try:
+        return ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return False
 
 
 def runtime_url(explicit: str = "") -> str:
@@ -48,13 +78,12 @@ def runtime_url(explicit: str = "") -> str:
 def call(method: str, url: str, body: dict | None = None) -> dict:
     """One request to the runtime, never through a proxy: it runs in this pod."""
     data = json.dumps(body).encode() if body is not None else None
-    request = urllib.request.Request(
-        url,
-        data=data,
-        method=method,
-        headers={"Content-Type": "application/json", "Accept": "application/json"},
-    )
-    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    headers = {"Content-Type": "application/json", "Accept": "application/json"}
+    code_run = os.environ.get(CODE_RUN_ENV, "").strip()
+    if code_run and on_the_loopback(url):
+        headers[CODE_RUN_HEADER] = code_run
+    request = urllib.request.Request(url, data=data, method=method, headers=headers)
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect)
     where = url.split("/api/")[0]
     try:
         with opener.open(request, timeout=30) as response:

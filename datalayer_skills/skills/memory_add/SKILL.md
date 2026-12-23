@@ -13,7 +13,10 @@ author: Datalayer
 # Datalayer Memory: Add
 
 Keeps one memory in the agent's durable memory of the person. It outlives the
-runtime: a later session of the same agent, on any runtime, reads it back.
+runtime: a later session of the same agent, on any runtime, reads it back with
+`datalayer-memory-search`. The runtime keeps it in the session of the turn
+that runs the script, for the person that session is of: the script names
+neither.
 
 ## Required Environment Variables
 

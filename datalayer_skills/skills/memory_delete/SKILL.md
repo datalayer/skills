@@ -13,7 +13,11 @@ author: Datalayer
 # Datalayer Memory: Delete
 
 Forgets one memory of the person, by its id, or all of them. Forgetting cannot
-be undone.
+be undone. Run by the agent in a session, it forgets what **that session**
+kept and nothing of another: a memory kept in an earlier session is not found
+here, and "everything" is everything this session kept. What every session
+kept is forgotten by the person themselves, from the agent's page or with
+`agent memory`.
 
 ## Required Environment Variables
 

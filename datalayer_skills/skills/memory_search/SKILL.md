@@ -13,7 +13,9 @@ author: Datalayer
 # Datalayer Memory: Search
 
 Reads the agent's durable memory of the person: the memories closest to a
-query, by meaning, each with its id, words, score and when it was learned.
+query, by meaning, each with its id, words, score and when it was learned. It
+reads every session of the person with this agent: use it to find, in a new
+session, what was kept in an earlier one.
 
 ## Required Environment Variables
 

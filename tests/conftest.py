@@ -5,9 +5,14 @@
 """A fake agent runtime: agent-runtimes' memory routes over an in-memory store.
 
 It answers what agent-runtimes answers (``agent_runtimes/routes/agents.py``):
-``GET /api/v1/agents``, and under ``/api/v1/agents/{agent}/memory`` the list
+``GET /api/v1/runtime-agents``, and under
+``/api/v1/runtime-agents/{agent}/memory`` the list
 (GET), keep (POST), search (POST ``/search``), forget one (DELETE ``/{id}``)
 and forget everything up to the confirmed ``count`` (DELETE ``?count=N``).
+
+``/api/v1/agents`` is another router of the runtime, a signed-in person's: a
+script that asks it is refused as the runtime refuses it
+(:data:`NOT_SAID`), which is how a script on the wrong routes is caught.
 """
 
 from __future__ import annotations
@@ -20,7 +25,13 @@ from urllib.parse import parse_qs, unquote, urlparse
 
 import pytest
 
-PREFIX = "/api/v1/agents"
+PREFIX = "/api/v1/runtime-agents"
+
+#: The agent routes of a signed-in person, where a script has no business.
+PERSONS_ROUTES = "/api/v1/agents"
+
+#: What agent-runtimes answers there to a call without a token (401).
+NOT_SAID = "Who is calling is not said: send a token."
 
 
 class FakeRuntime:
@@ -29,6 +40,10 @@ class FakeRuntime:
     def __init__(self) -> None:
         self.memories: dict[str, list[dict[str, Any]]] = {}
         self.requests: list[tuple[str, str, Any]] = []
+        #: The code run each request said it was of (``X-Datalayer-Code-Run``), or None.
+        self.code_runs: list[str | None] = []
+        #: Where a request is sent on instead of answered, when set.
+        self.redirect_to: str = ""
         self.refusal: str = ""
         self._next = 0
         self.lock = threading.Lock()
@@ -53,6 +68,8 @@ class FakeRuntime:
         self.requests.append((method, url, body))
         parsed = urlparse(url)
         path = parsed.path
+        if path == PERSONS_ROUTES or path.startswith(PERSONS_ROUTES + "/"):
+            return 401, {"detail": NOT_SAID}
         if path == PREFIX and method == "GET":
             return 200, {"agents": [{"id": name} for name in self.memories]}
         if not path.startswith(PREFIX + "/"):
@@ -73,6 +90,13 @@ class FakeRuntime:
             words = " ".join(str(body.get("content", "")).split())
             if not words:
                 return 422, {"detail": "A memory says what to remember: it is empty."}
+            if body.get("session"):
+                # A script's memory is kept in the session of the turn that
+                # runs it: one that names another is refused by the runtime.
+                return 403, {
+                    "detail": "The code running is of another session: it keeps "
+                    "nothing in the one named."
+                }
             self.keep(agent, words, body.get("metadata"))
             return 200, {"added": 1, "content": words}
         if rest == ["memory", "search"] and method == "POST":
@@ -108,6 +132,13 @@ def _handler(runtime: FakeRuntime) -> type[BaseHTTPRequestHandler]:
             raw = self.rfile.read(length) if length else b""
             body = json.loads(raw) if raw else None
             with runtime.lock:
+                runtime.code_runs.append(self.headers.get("X-Datalayer-Code-Run"))
+                if runtime.redirect_to:
+                    self.send_response(307)
+                    self.send_header("Location", runtime.redirect_to + self.path)
+                    self.send_header("Content-Length", "0")
+                    self.end_headers()
+                    return
                 status, answer = runtime.answer(self.command, self.path, body)
             data = json.dumps(answer).encode()
             self.send_response(status)
@@ -134,6 +165,7 @@ def runtime(monkeypatch: pytest.MonkeyPatch):
     fake.url = f"http://127.0.0.1:{server.server_address[1]}"
     monkeypatch.setenv("AGENT_RUNTIMES_URL", fake.url)
     monkeypatch.delenv("AGENT_RUNTIMES_AGENT_ID", raising=False)
+    monkeypatch.delenv("AGENT_RUNTIMES_CODE_RUN", raising=False)
     try:
         yield fake
     finally:
