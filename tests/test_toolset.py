@@ -56,18 +56,18 @@ async def test_keep_search_list_and_forget_through_the_toolset(toolset, runtime)
     runtime.agent("default")
     kept = await _run(toolset, "datalayer-memory-add", "add", content="Prefers answers in French")
     assert kept["success"] is True, kept
-    assert json.loads(kept["output"])["added"] == 1
+    assert json.loads(kept["stdout"])["added"] == 1
 
     found = await _run(toolset, "datalayer-memory-search", "search", query="french")
     assert found["success"] is True, found
-    (memory,) = json.loads(found["output"])["memories"]
+    (memory,) = json.loads(found["stdout"])["memories"]
     assert memory["content"] == "Prefers answers in French"
 
     listed = await _run(toolset, "datalayer-memory-list", "list_memories", limit=10)
-    assert json.loads(listed["output"])["total"] == 1
+    assert json.loads(listed["stdout"])["total"] == 1
 
     forgotten = await _run(toolset, "datalayer-memory-delete", "delete", id=memory["id"])
-    assert json.loads(forgotten["output"])["forgotten"] == 1
+    assert json.loads(forgotten["stdout"])["forgotten"] == 1
     assert runtime.memories["default"] == []
 
 
@@ -80,4 +80,4 @@ async def test_forget_everything_through_the_toolset_holds_the_count(toolset, ru
     assert len(runtime.memories["default"]) == 2
     done = await _run(toolset, "datalayer-memory-delete", "delete_all", count=2)
     assert done["success"] is True, done
-    assert json.loads(done["output"])["forgotten"] == 2
+    assert json.loads(done["stdout"])["forgotten"] == 2

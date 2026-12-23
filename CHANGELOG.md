@@ -6,6 +6,10 @@
 
 # Changelog
 
+## 0.7.15
+
+- What 0.7.14 carries: its release stopped in its tests and published nothing. The toolset tests read a script's answer as `output`, which agent-skills 1.6.0 gives once, as `stdout`; the package now asks for `agent_skills>=1.6.0`.
+
 ## 0.7.14
 
 - **The memory skills reach the memory again.** The five memory scripts called `/api/v1/agents/{agent}/memory`, where agent-runtimes has not served an agent's memory since 1.12.7 (its routes are under `/api/v1/runtime-agents`): finding the runtime's agent asked a route of a signed-in person and every script ended with "Who is calling is not said: send a token.", so nothing an agent kept with `datalayer-memory-add` lasted and `datalayer-memory-search` found nothing. They call `/api/v1/runtime-agents/{agent}/memory` now. A script still sends no credential, no person and no session. It sends the handle of the code run it is of (`AGENT_RUNTIMES_CODE_RUN`, given by the runtime to the code a turn runs, sent back as `X-Datalayer-Code-Run`), follows no redirect with it and sends it to the loopback only (a runtime named at another address is asked without it), and the runtime acts in that run's turn: a memory is kept in the turn's session, for the person that session is of; a search or a list reads every session of theirs with the agent, so what was kept in one session is found from a later one; `delete` and `delete_all` forget what the turn's own session kept (agent-runtimes 1.13.90). The tests' fake runtime answers the old routes as the runtime does, with that refusal.

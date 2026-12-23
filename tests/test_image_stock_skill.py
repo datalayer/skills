@@ -290,9 +290,9 @@ async def test_with_a_key_it_is_offered_and_says_which_provider(workspace, monke
         None,
     )
     assert ran["success"] is True, ran
-    said = json.loads(ran["output"])
+    said = json.loads(ran["stdout"])
     assert said["configured"] == ["pexels"]
-    assert "secret-pexels-key" not in ran["output"]
+    assert "secret-pexels-key" not in ran["stdout"]
 
 
 # ---- list_providers --------------------------------------------------------------------------

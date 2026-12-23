@@ -76,7 +76,9 @@ def main(argv: list[str] | None = None) -> int:
     show = commands.add_parser("show", help="Print a skill's SKILL.md.")
     show.add_argument("name")
     add = commands.add_parser("install", help="Copy skills into a coding agent's skills folder.")
-    add.add_argument("names", nargs="*", help="The skills to install, by name; every skill when none is named.")
+    add.add_argument(
+        "names", nargs="*", help="The skills to install, by name; every skill when none is named."
+    )
     add.add_argument("--dir", type=Path, default=Path(".claude/skills"), help="The skills folder.")
     add.add_argument("--force", action="store_true", help="Replace a skill already there.")
     args = parser.parse_args(argv)
